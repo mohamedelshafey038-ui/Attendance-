@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الحضور">
+<title>حضور الشركه</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314284b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--ink:#17213a;--soft:#5d6780;--line:#d5dae6;--in:#13704a;--out:#a8432a;--red:#d32f2f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#192032;--ink:#e8ecf6;--soft:#9aa4bd;--line:#2c3650;--in:#5ed3a0;--out:#ff9a7d;--red:#ff6b6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:36rem;margin:auto;padding:1rem}
+h1{display:flex;align-items:center;gap:.75rem;font-size:1.3rem;margin:0 0 .75rem;background:#14284b;color:#fff;border-bottom:4px solid #c9a227;border-radius:1rem;padding:.75rem}
+h1 button{margin:0 auto 0 0;font-size:.8rem}
+input,textarea,button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.5rem .75rem}
+input,textarea{width:100%;margin-top:.6rem}
+button{cursor:pointer;margin-top:.5rem}
+.go{background:#14284b;color:#fff;border-color:#c9a227;font-weight:700;width:100%}
+.counts,.grid{display:grid;gap:.4rem;margin-top:.4rem}
+.counts{grid-template-columns:1fr 1fr}
+.counts div{background:var(--card);border-radius:1rem;padding:.75rem;text-align:center;border-top:.35rem solid var(--in);box-shadow:0 2px 8px #0002}
+.counts div+div{border-color:var(--out)}
+.counts b{display:block;font-size:2.8rem;line-height:1.3}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.two{grid-template-columns:1fr 1fr}
+.box{background:var(--card);border:1px solid var(--line);border-top:3px solid #c9a227;border-radius:.6rem;padding:.35rem;text-align:center;font-size:.8rem;overflow-wrap:anywhere}
+.box p{margin:.25rem 0}
+.wide{grid-column:1/-1}
+.lead{background:var(--ink);color:var(--bg);border-radius:.6rem;padding:.5rem;text-align:center;font-weight:700;margin-top:1rem}
+.in{color:var(--in);font-weight:700}.out{color:var(--out);font-weight:700}.mark{color:var(--red);font-weight:700}
+ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--card);border-radius:.75rem;padding:.5rem .75rem;margin-bottom:.4rem}
+li.team{background:none;font-weight:700;margin-top:1rem}
+li div{flex:1;overflow-wrap:anywhere}
+li small{display:block;color:var(--soft)}
+li button,li select,li input{margin:0;width:auto}
+.admin{border-block:1px solid var(--line);padding-bottom:.6rem;margin:.75rem 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="login">
+<h1>🏢 الشركه</h1>
+<input id="em" type="email" dir="ltr" value="view@attendance.com" autocomplete="username" aria-label="الإيميل">
+<input id="pw" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="current-password">
+<button class="go" id="enter">دخول</button>
+<p id="lmsg" role="status"></p>
+<small>للمشاهدة سيب الإيميل زي ما هو. مسؤول التسجيل يكتب إيميله.</small>
+</section>
+
+<section id="app" hidden>
+<h1>🏢 الشركه <button id="out">خروج</button></h1>
+<input type="date" id="day" aria-label="اليوم">
+<div class="counts"><div>موجود<b id="nIn">…</b></div><div>بره<b id="nOut">…</b></div></div>
+<button class="go" id="report">انسخ تقرير اليوم</button>
+<textarea id="reportText" rows="10" readonly hidden></textarea>
+
+<div class="admin" id="quick" hidden>
+<div class="grid two">
+<div class="box"><b>دخول</b><input id="inBox" placeholder="كود أو تيم ١ أو الكل"><button class="go" id="inGo">سجّل دخول</button></div>
+<div class="box"><b>خروج</b><input id="outBox" placeholder="كود أو تيم ١ أو الكل"><button class="go" id="outGo">سجّل خروج</button></div>
+</div>
+<p id="who" role="status"></p>
+<input id="noteName" list="people" placeholder="ملحوظة: اسم الموظف أو تيم ٣">
+<datalist id="people"></datalist>
+<input id="noteText" list="kinds" placeholder="طارئه، اذن، خدمه، دوري، ماموريه، راحه، منوب">
+<datalist id="kinds"><option value="طارئه"><option value="اذن"><option value="خدمه"><option value="دوري"><option value="ماموريه"><option value="راحه"><option value="منوب"></datalist>
+<button id="addNote">ضيف ملحوظة</button>
+<p id="noteMsg" role="status"></p>
+</div>
+
+<p id="msg" role="status">بنحمّل البيانات…</p>
+<div id="extra" class="grid"></div>
+<div id="board"></div>
+<input id="q" placeholder="دوّر على اسم أو كود">
+<ul id="list"></ul>
+
+<section id="adm" class="admin" hidden>
+<input id="newCode" inputmode="numeric" placeholder="الكود (فاضي = تلقائي)">
+<select id="team" aria-label="التيم"></select>
+<textarea id="names" rows="4" placeholder="ضيف موظفين: كل اسم في سطر"></textarea>
+<button class="go" id="add">ضيف الموظفين</button>
+</section>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCCX3cqamMb2eLpDQX9nk3ncFpRJ8gdqHs",
+  authDomain:"attendance-3f3af.firebaseapp.com",
+  projectId:"attendance-3f3af",
+  storageBucket:"attendance-3f3af.firebasestorage.app",
+  messagingSenderId:"723306267967",
+  appId:"1:723306267967:web:826457e5efa367b81b3f8a"
+};
+// إيميلات اللي يقدروا يضيفوا ويمسحوا ويعدلوا الموظفين (لازم تتكتب نفسها في قواعد Firestore)
+const ADMINS=["shifo@attendance.com"];
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const set=(p,d)=>setDoc(doc(db,p),d),del=p=>deleteDoc(doc(db,p));
+const $=id=>document.getElementById(id);
+const AD=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const nm=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const tn=n=>n?'تيم '+n.toLocaleString('ar-EG'):'من غير تيم';
+const label=s=>(s.code?s.code+' - ':'')+s.name;
+const LEAVE=/^(طارئ|[اأإ]ذن|خدم|دور|م[اأ]?مور|راح)/;
+const isL=t=>/^(م[اأ]?مور|راح)/.test(t||''),isM=t=>/^منوب/.test(t||'');
+const say=t=>$('msg').textContent=t;
+const el=(p,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
+
+let staff=[],recs={},notes={},edit=false,manage=false,gS=false,gD=false,unsubs=[],unsubDay=[];
+const today=()=>iso(new Date());
+$('day').value=today();
+for(let n=1;n<=8;n++)$('team').add(new Option(tn(n),n));
+
+/* ---------- الدخول ---------- */
+$('enter').onclick=async()=>{
+  $('lmsg').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
+  catch(e){$('lmsg').textContent='الإيميل أو كلمة السر غلط.'}
+};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
+$('out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];unsubDay.forEach(f=>f());unsubDay=[];
+  gS=gD=false;staff=[];recs={};notes={};
+  $('login').hidden=!!u;$('app').hidden=!u;
+  if(!u)return;
+  edit=true;manage=ADMINS.includes((u.email||'').toLowerCase());
+  $('quick').hidden=false;$('adm').hidden=!manage;
+  const fail=()=>say('مش قادر أحمّل البيانات. جرّب تفتح الصفحة من جديد.');
+  unsubs.push(onSnapshot(collection(db,'staff'),s=>{
+    staff=s.docs.map(d=>({id:d.id,name:String(d.data().name),team:+d.data().team||0,code:+d.data().code||0}))
+      .sort((a,b)=>(a.code||1e9)-(b.code||1e9)||a.name.localeCompare(b.name,'ar'));
+    gS=true;render();
+  },fail));
+  watch();
+});
+function watch(){
+  unsubDay.forEach(f=>f());unsubDay=[];gD=false;recs={};notes={};
+  const d=$('day').value,fail=()=>say('مش قادر أحمّل اليوم ده.');
+  unsubDay.push(onSnapshot(collection(db,'days/'+d+'/rec'),s=>{
+    recs={};s.docs.forEach(x=>recs[x.id]=x.data().moves||[]);gD=true;render();
+  },fail));
+  unsubDay.push(onSnapshot(collection(db,'days/'+d+'/notes'),s=>{
+    notes={};s.docs.forEach(x=>notes[x.id]=String(x.data().text));render();
+  },fail));
+}
+$('day').onchange=()=>{if($('day').value)watch()};
+$('q').oninput=()=>render();
+
+/* ---------- العرض ---------- */
+const last=s=>{const m=recs[s.id]||[];return m[m.length-1]};
+const here=s=>!!(last(s)&&last(s).in);
+const time=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const noteBtn=(p,s)=>{
+  if(!edit)return;
+  const x=el(p,'button','امسح');
+  x.onclick=()=>del('days/'+$('day').value+'/notes/'+s.id).catch(()=>say('الملحوظة ماتمسحتش.'));
+};
+function render(){
+  if(!gS||!gD)return;
+  const heads=[11,12,13,14,15,16,17,18],special=[100,3,10,20];
+  const aides=staff.filter(s=>s.name.includes('معاون'));
+  const rest=staff.filter(s=>![...heads,...special].includes(s.code)&&!aides.includes(s));
+  const counted=staff.filter(s=>![100,3].includes(s.code)),inside=counted.filter(here).length;
+  $('nIn').textContent=inside.toLocaleString('ar-EG');
+  $('nOut').textContent=(counted.length-inside).toLocaleString('ar-EG');
+  say(staff.length?($('day').value===today()?'':'ده سجل يوم قديم.'):'لسه مفيش موظفين مضافين.');
+  $('people').replaceChildren(...[1,2,3,4,5,6,7,8].map(n=>new Option('تيم '+n,'تيم '+n)),...staff.map(s=>new Option(s.name,s.name)));
+
+  const ex=$('extra');ex.textContent='';
+  const grp=(title,list,names,wide)=>{
+    const b=el(ex,'div','','box'+(wide?' wide':'')),n=list.filter(here).length;
+    el(b,'b',title);
+    if(list.length===1&&!names)el(b,'p',n?'● دخول':'○ خروج',n?'in':'out');
+    else el(b,'p','موجود '+n.toLocaleString('ar-EG')+'، بره '+(list.length-n).toLocaleString('ar-EG'));
+    if(names)list.filter(here).forEach(s=>el(b,'p','● '+label(s),'in'));
+  };
+  const one=c=>staff.filter(s=>s.code===c);
+  grp('قاده اتيام',staff.filter(s=>heads.includes(s.code)),true);
+  grp('السيد ١٠٠',one(100));grp('السيد ٣',one(3));
+  grp('اسلام ايمن ١٠',one(10));grp('محمد حماده ٢٠',one(20));
+  const nb=el(ex,'div','','box');el(nb,'b','ملحوظات');
+  staff.filter(s=>notes[s.id]&&!isM(notes[s.id])&&!isL(notes[s.id])).forEach(s=>{const p=el(nb,'p',s.name+': '+notes[s.id]);noteBtn(p,s)});
+  const mb=el(ex,'div','','box'),mm=staff.filter(s=>isM(notes[s.id]));
+  el(mb,'b','منوب ('+mm.length.toLocaleString('ar-EG')+')');
+  mm.forEach(s=>{const p=el(mb,'p',label(s));noteBtn(p,s)});
+  grp('افراد',aides,true,true);grp('ضباط',rest,true,true);
+
+  const bd=$('board');bd.textContent='';
+  [['اسلام ايمن','محمد حماده']].flat().forEach((boss,f)=>{
+    const b=staff.find(s=>s.name.includes(boss));
+    el(bd,'div',boss+(b&&b.code?' '+b.code.toLocaleString('ar-EG'):''),'lead');
+    const g=el(bd,'div','','grid four');
+    for(let n=f*4+1;n<=f*4+4;n++){
+      const col=el(g,'div','','box'),all=staff.filter(x=>x.team===n);
+      el(col,'b',tn(n));
+      el(col,'p','موجود '+all.filter(here).length.toLocaleString('ar-EG')+' من '+all.length.toLocaleString('ar-EG'));
+      all.forEach(x=>{
+        const h=here(x),lv=isL(notes[x.id])&&!h;
+        el(col,'p',(h?'● ':'○ ')+label(x)+(lv?' — '+notes[x.id]:''),lv?'mark':h?'in':'out');
+      });
+    }
+  });
+
+  const ul=$('list');ul.textContent='';
+  const q=nm(AD($('q').value));
+  let cur=null;
+  staff.filter(s=>nm(label(s)).includes(q)).sort((a,b)=>(a.team||9)-(b.team||9)).forEach(s=>{
+    if(s.team!==cur){cur=s.team;el(ul,'li',tn(cur),'team')}
+    const li=el(ul,'li',''),box=el(li,'div',label(s)),h=here(s);
+    el(box,'small',[tn(s.team),...(recs[s.id]||[]).map(m=>(m.in?'دخل ':'خرج ')+time(m.t))].join('، '));
+    el(li,'span',h?'موجود':'بره',h?'in':'out');
+    if(!manage)return;
+    const tsel=document.createElement('select');
+    for(let n=0;n<=8;n++)tsel.add(new Option(tn(n),n));
+    tsel.value=s.team;li.append(tsel);
+    tsel.onchange=()=>set('staff/'+s.id,{name:s.name,code:s.code,team:+tsel.value}).catch(()=>say('التيم ماتغيرش.'));
+    const b1=el(li,'button','تعديل');
+    b1.onclick=()=>{
+      li.textContent='';
+      const c=el(li,'input','');c.value=s.code||'';c.placeholder='الكود';c.style.width='5rem';
+      const n=el(li,'input','');n.value=s.name;
+      const ok=el(li,'button','احفظ');
+      ok.onclick=async()=>{
+        const code=+AD(c.value)||0,name=n.value.trim();
+        if(!name){say('اكتب الاسم.');return}
+        if(code&&staff.some(x=>x.id!==s.id&&x.code===code)){say('الكود ده متاخد.');return}
+        try{await set('staff/'+s.id,{name,code,team:s.team})}catch(e){say('الحفظ مانجحش.')}
+      };
+    };
+    const b2=el(li,'button','امسح');
+    b2.onclick=()=>{
+      if(b2.textContent==='امسح'){b2.textContent='متأكد؟ دوس تاني';return}
+      del('staff/'+s.id).catch(()=>say('الاسم ماتمسحش.'));
+    };
+  });
+}
+
+/* ---------- التسجيل ---------- */
+function parse(raw){
+  const list=[];
+  for(const w of AD(raw).match(/تيم\s*\d|الكل|كله|الجميع|جميع|\d+/g)||[]){
+    if(/^تيم/.test(w)){const n=+w.replace(/\D/g,'');staff.filter(s=>s.team===n).forEach(s=>list.push(s))}
+    else if(/^\D/.test(w))staff.forEach(s=>list.push(s));
+    else list.push(staff.find(x=>x.code===+w)||{missing:w});
+  }
+  return list;
+}
+const uniq=l=>[...new Map(l.filter(s=>!s.missing).map(s=>[s.id,s])).values()];
+async function record(go,box){
+  const out=t=>$('who').textContent=t,list=parse(box.value);
+  if(!list.length){out('اكتب كود أو تيم أو الكل.');return}
+  const day=today();
+  if($('day').value!==day){$('day').value=day;watch();out('رجعتك لسجل النهارده، دوس تاني.');return}
+  if(!gD){out('استنى لحد ما البيانات تتحمل.');return}
+  const bad=list.filter(s=>s.missing).map(s=>s.missing);
+  let n=0;
+  try{
+    for(const s of uniq(list)){
+      const m=recs[s.id]||[];
+      if(!!(m.length&&m[m.length-1].in)===go)continue;
+      const next=[...m,{in:go,t:Date.now()}];
+      await set('days/'+day+'/rec/'+s.id,{moves:next});recs[s.id]=next;n++;
+      if(go&&LEAVE.test(notes[s.id]||''))await del('days/'+day+'/notes/'+s.id);
+    }
+    box.value='';
+    out('اتسجل '+n.toLocaleString('ar-EG')+(bad.length?' — مالقيتش كود: '+bad.join('، '):''));
+  }catch(e){out('فيه حركات ماتسجلتش، جرّب تاني.')}
+}
+[['in',true],['out',false]].forEach(([k,go])=>{
+  const box=$(k+'Box');
+  box.oninput=()=>{
+    const l=uniq(parse(box.value));
+    $('who').textContent=l.length>3?(go?'دخول ':'خروج ')+l.length+' موظف':l.map(s=>(go?'دخول ':'خروج ')+s.name).join('، ');
+  };
+  const fire=()=>record(go,box);
+  $(k+'Go').onclick=fire;
+  box.onkeydown=e=>{if(e.key==='Enter')fire()};
+});
+
+$('addNote').onclick=async()=>{
+  const out=t=>$('noteMsg').textContent=t,q=nm(AD($('noteName').value)),text=$('noteText').value.trim();
+  const tm=q.match(/^تيم\s*(\d)$/);
+  let t=[];
+  if(tm)t=staff.filter(s=>s.team===+tm[1]);
+  else{const e=staff.filter(s=>nm(s.name)===q);t=e.length?e:staff.filter(s=>q&&nm(s.name).includes(q))}
+  if(!t.length){out('مفيش موظف بالاسم ده.');return}
+  if(!tm&&t.length>1){out('فيه أكتر من اسم، اكتبه كامل: '+t.map(s=>s.name).join('، '));return}
+  if(!text){out('اكتب الملحوظة.');return}
+  const day=$('day').value,leaves=LEAVE.test(nm(text))&&day===today();
+  let n=0;
+  try{
+    for(const s of t){
+      await set('days/'+day+'/notes/'+s.id,{text});
+      if(leaves&&here(s)){
+        const next=[...(recs[s.id]||[]),{in:false,t:Date.now()}];
+        await set('days/'+day+'/rec/'+s.id,{moves:next});n++;
+      }
+    }
+    $('noteName').value=$('noteText').value='';
+    out('اتضافت لـ '+t.length+(n?' واتسجل خروج لـ '+n:''));
+  }catch(e){out('الملحوظة ماتحفظتش، جرّب تاني.')}
+};
+
+$('add').onclick=async()=>{
+  const names=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!names.length){say('اكتب اسم واحد على الأقل.');return}
+  const typed=+AD($('newCode').value).trim()||0;
+  const start=typed?typed-1:Math.max(0,...staff.filter(s=>s.code!==100).map(s=>s.code));
+  const clash=staff.find(s=>s.code>start&&s.code<=start+names.length);
+  if(clash){say('الكود '+clash.code+' متاخد لـ '+clash.name);return}
+  $('add').disabled=true;
+  try{
+    for(let i=0;i<names.length;i++)
+      await set('staff/e'+Date.now()+'_'+i,{name:names[i],team:+$('team').value,code:start+i+1});
+    $('names').value=$('newCode').value='';
+  }catch(e){say('فيه أسماء ماتضافتش، راجع القايمة.')}
+  $('add').disabled=false;
+};
+
+$('report').onclick=async()=>{
+  if(!gS||!gD)return;
+  const counted=staff.filter(s=>![100,3].includes(s.code)),inside=counted.filter(here);
+  const box=$('reportText');
+  box.value=['تقرير يوم '+$('day').value,'موجود: '+inside.length+'، بره: '+(counted.length-inside.length),'','الموجودين:',...inside.map(label),'',
+    ...staff.filter(s=>[100,3].includes(s.code)).map(s=>s.name+': '+(here(s)?'دخول':'خروج')),'','الملحوظات:',
+    ...staff.filter(s=>notes[s.id]).map(s=>s.name+': '+notes[s.id])].join('\n');
+  box.hidden=false;box.select();
+  try{await navigator.clipboard.writeText(box.value);$('report').textContent='اتنسخ ✓'}
+  catch(e){$('report').textContent='انسخ النص من الخانة اللي تحت'}
+};
+</script>
+</body>
+</html>
